@@ -468,13 +468,13 @@ enum AppLinksEditor {
     static func parse(_ text: String) -> [String] {
         var seen = Set<String>()
         return text.split(whereSeparator: \.isNewline).compactMap { AppLinks.normalize(String($0)) }
-            .filter { !AppLinks.neverAllowed.contains($0) && seen.insert($0).inserted }
+            .filter { !AppLinks.isNeverAllowed($0) && seen.insert($0).inserted }
     }
 
     /// Entries Fort won't open: invalid, web, or never-allowed schemes.
     static func refused(_ text: String) -> [String] {
         text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter {
-            !$0.isEmpty && (AppLinks.normalize($0).map(AppLinks.neverAllowed.contains) ?? true)
+            !$0.isEmpty && (AppLinks.normalize($0).map(AppLinks.isNeverAllowed) ?? true)
         }
     }
 }

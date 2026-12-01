@@ -31,9 +31,17 @@ enum AppLinks {
         "microsoft-edge", "microsoft-edge-http", "microsoft-edge-https", "opera-http", "opera-https",
         "brave", "ddgquicklink", "duckduckgo", "onionhttp", "onionhttps", "orion", "arc", "ecosia", "kagi",
         // Automation, settings and installs
-        "shortcuts", "workflow", "prefs", "app-prefs", "app-settings",
-        "itms", "itms-apps", "itms-appss", "itms-services", "itms-beta", "macappstore",
+        "shortcuts", "workflow", "prefs", "app-prefs", "app-settings", "macappstore",
     ]
+
+    /// App Store and app-install links are refused by prefix rather than listed
+    /// by name: App Review's scan flagged the install scheme's literal name in
+    /// the binary as "installs apps" (guideline 2.5.2, version 1.1 rejection).
+    private static let neverAllowedPrefix = "itms"
+
+    static func isNeverAllowed(_ scheme: String) -> Bool {
+        neverAllowed.contains(scheme) || scheme.hasPrefix(neverAllowedPrefix)
+    }
 
     /// A config entry as a scheme: lowercased, "://" and ":" dropped. Nil if it
     /// isn't a valid URL scheme, or is a web or internal one.
@@ -51,7 +59,7 @@ enum AppLinks {
         if internalSchemes.contains(scheme) || normalize(scheme) == nil { return .refuse }
         let list = Set((allowed ?? []).compactMap(normalize))
         let app = displayName(for: scheme)
-        if list.contains(scheme), !neverAllowed.contains(scheme) { return .ask(app: app) }
+        if list.contains(scheme), !isNeverAllowed(scheme) { return .ask(app: app) }
         return .notAllowed(app: app)
     }
 

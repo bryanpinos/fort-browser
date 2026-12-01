@@ -29,7 +29,8 @@ final class AppLinksTests: XCTestCase {
     func testBrowsersShortcutsSettingsAndInstallsAreNeverOpened() {
         let risky = ["googlechromes://example.com", "firefox://open-url?url=x", "x-safari-https://example.com",
                      "shortcuts://run-shortcut?name=x", "prefs:root=General", "App-prefs:WIFI",
-                     "itms-apps://apps.apple.com/app/id1", "itms-services://?action=download-manifest"]
+                     "itms-apps://apps.apple.com/app/id1", "itms-services://?action=download-manifest",
+                     "itms-beta://x", "ITMS-APPSS://x", "itms-anything-new://x", "macappstore://x"]
         for link in risky {
             let scheme = String(link.prefix { $0 != ":" })
             guard case .notAllowed = decide(link, [scheme]) else {
@@ -56,6 +57,8 @@ final class AppLinksTests: XCTestCase {
     func testSettingsFieldParsing() {
         XCTAssertEqual(AppLinksEditor.parse("Roblox\nroblox://\n\nminecraft\nfirefox\nhttps"), ["roblox", "minecraft"])
         XCTAssertEqual(AppLinksEditor.refused("roblox\nfirefox\nnot a scheme"), ["firefox", "not a scheme"])
+        XCTAssertEqual(AppLinksEditor.parse("roblox\nitms-services\nitms-apps://"), ["roblox"])
+        XCTAssertEqual(AppLinksEditor.refused("roblox\nitms-services"), ["itms-services"])
     }
 
     func testHomeConfigCanSetAppLinks() {
