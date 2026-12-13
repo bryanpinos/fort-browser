@@ -92,6 +92,7 @@ automation:
 ## Troubleshooting
 - **`classify failed … Connection refused` / timeouts in the worker log:** the model server is down, unloaded or unreachable from the relay. The worker waits 2 minutes and tries again, and pages stay queued. A page that fails 10 times is set aside as `failed` and won't be retried.
 - **`unusable answer`:** the model replied without valid JSON. After 3 such answers the page is set aside. Use a server that supports `response_format` with a JSON schema (LM Studio does), or a stronger model.
+- **Your own Fort Chat (or another trusted site) gets flagged:** list its host in `REVIEW_SKIP_HOSTS` (comma-separated, subdomains included). Visits still show in the activity list, but the page is not judged and its text is not kept.
 - **Too many flags on harmless pages:** use a bigger model, raise `REVIEW_CHILD_AGE`, or adjust `PROMPT`.
 - **No sensors in Home Assistant:** check `MQTT_HOST`/`MQTT_PORT`, that the broker allows the relay's connections (the worker connects anonymously), and that MQTT discovery is on. An iPad's sensors appear after its first visit reaches the relay.
 - **Daily summary missing:** it's sent once a day at `REVIEW_SUMMARY_AT`, only for iPads with visits that day. If the worker starts after that time, it waits until the next day.

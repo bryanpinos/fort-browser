@@ -27,6 +27,10 @@ SUMMARY_AT = os.environ.get("SUMMARY_AT", "19:30")  # local time (host /etc/loca
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "30"))
 CHILD_AGE = int(os.environ.get("CHILD_AGE", "9"))  # the prompt judges pages for a child this age
 ALERT_CONCERN = 2  # concern >= this sends an alert
+# Hosts (and their subdomains) recorded but never judged, e.g. the family's own
+# Fort Chat: a chat page always looks like "chat with strangers" to the model.
+SKIP_HOSTS = [h.strip().lower().lstrip(".") for h in os.environ.get("SKIP_HOSTS", "").split(",") if h.strip()]
+SKIPPED_SUMMARY = "Not reviewed: a site the family chose to skip."
 
 PREFIX = "fort_review"
 STATUS, STATS, EVENT = f"{PREFIX}/status", f"{PREFIX}/stats", f"{PREFIX}/event"
@@ -157,11 +161,22 @@ def classify(row):
     return category, concern, str(verdict.get("summary", ""))[:200]
 
 
+def skipped(host):
+    host = (host or "").lower().rstrip(".")
+    return any(host == h or host.endswith("." + h) for h in SKIP_HOSTS)
+
+
 def classify_pending(db, mqtt):
     """Classify a few pending pages. Returns False if the LLM is unreachable."""
     # Fewest attempts first, so one stubborn page can't block the queue.
     rows = db.execute("SELECT * FROM events WHERE status='pending' ORDER BY attempts, id LIMIT 5").fetchall()
     for row in rows:
+        if skipped(row["host"]):
+            # Keep the visit in the activity list, but don't keep its text.
+            db.execute("UPDATE events SET status='done', category='ok', concern=0, summary=?, classified=?, text=NULL WHERE id=?",
+                       (SKIPPED_SUMMARY, datetime.now(timezone.utc).isoformat(timespec="seconds"), row["id"]))
+            db.commit()
+            continue
         try:
             category, concern, summary = classify(row)
         except BadAnswer as e:

@@ -126,6 +126,7 @@ services:
       SUMMARY_AT: ${REVIEW_SUMMARY_AT:-19:30}
       RETENTION_DAYS: ${REVIEW_RETENTION_DAYS:-30}
       CHILD_AGE: ${REVIEW_CHILD_AGE:-9}
+      SKIP_HOSTS: ${REVIEW_SKIP_HOSTS:-}
     volumes:
       - ./worker.py:/worker.py:ro
       - ./review:/data
