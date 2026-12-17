@@ -204,6 +204,11 @@ struct ParentSettingsView: View {
                         Text(importError).foregroundStyle(.red).font(.footnote)
                     }
                 }
+
+                Section("About") {
+                    LabeledContent("Fort version", value: DeviceStatus.appVersion)
+                    LabeledContent("iPadOS", value: DeviceStatus.osVersion)
+                }
             }
             .disabled(store.isManaged)
             .navigationTitle("Parent settings")
